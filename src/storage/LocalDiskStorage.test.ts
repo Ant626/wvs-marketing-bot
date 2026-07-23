@@ -2,6 +2,7 @@ import { describe, expect, it, beforeEach, afterEach } from "vitest";
 import { mkdtemp, rm, readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { Readable } from "node:stream";
 import { LocalDiskStorage } from "./LocalDiskStorage";
 
 describe("LocalDiskStorage", () => {
@@ -21,6 +22,13 @@ describe("LocalDiskStorage", () => {
     await storage.put("videos/a.mp4", Buffer.from("hello"), "video/mp4");
     const contents = await readFile(path.join(root, "videos/a.mp4"), "utf8");
     expect(contents).toBe("hello");
+  });
+
+  it("writes a stream and reads it back from disk", async () => {
+    const stream = Readable.from(Buffer.from("stream-content"));
+    await storage.put("videos/stream.mp4", stream, "video/mp4");
+    const contents = await readFile(path.join(root, "videos/stream.mp4"), "utf8");
+    expect(contents).toBe("stream-content");
   });
 
   it("reports exists() correctly before and after put()", async () => {
